@@ -1000,11 +1000,11 @@ async function revealFromImage(){
     if(cap < HDR) return show("This image is too small to hold a message.", true);
     const head = readBytes(d, 0, HDR);
     if(!MAGIC.every((b,i) => head[i] === b))
-      return show("No hidden Steg.hide message found.\n\nIf you expected one, the image may have been recompressed (JPEG), resized or edited, which destroys the data. Only the original PNG works.", true);
+      return show("No hidden Steghide message found.\n\nIf you expected one, the image may have been recompressed (JPEG), resized or edited, which destroys the data. Only the original PNG works.", true);
     const flags = head[4];
     const len = new DataView(head.buffer).getUint32(5);
     if(len > cap - HDR)
-      return show("A Steg.hide header was found, but its length is invalid. The image was probably edited after the message was hidden.", true);
+      return show("A Steghide header was found, but its length is invalid. The image was probably edited after the message was hidden.", true);
     let payload = readBytes(d, HDR, len);
     if(flags & 1){
       if(!canCrypto) return show("This message is encrypted, but decryption is not available in this browser context.", true);
