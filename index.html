@@ -10,11 +10,17 @@
   :root{
     --bg:#0b0d12; --panel:#13161e; --line:#262b36; --text:#e6e8ee; --muted:#8a92a6;
     --accent:#6ea8fe; --good:#7ee787; --bad:#ff7b72; --r:14px;
+    --input:#0a0c11; --panel2:#161a23; --sel:#132038; --glow:#1b2336; --on-accent:#0b1220;
+  }
+  body.light{
+    --bg:#f4f6fb; --panel:#ffffff; --line:#d5dae5; --text:#1b2030; --muted:#5b6478;
+    --accent:#2563eb; --good:#15803d; --bad:#b91c1c; --input:#f7f8fb; --panel2:#ffffff;
+    --sel:#e3ecff; --glow:#e6ecf8; --on-accent:#ffffff;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{overscroll-behavior:none}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:radial-gradient(1000px 500px at 15% -10%,#1b2336,var(--bg) 60%);color:var(--text);min-height:100vh;
+    background:radial-gradient(1000px 500px at 15% -10%,var(--glow),var(--bg) 60%);color:var(--text);min-height:100vh;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
   @media(min-width:600px){.wrap{padding:24px}}
@@ -28,26 +34,26 @@
   nav::-webkit-scrollbar{display:none}
   nav button{background:none;border:none;color:var(--muted);padding:10px 16px;border-radius:999px;
     cursor:pointer;font-size:14px;white-space:nowrap;flex-shrink:0}
-  nav button.active{background:var(--accent);color:#0b1220;font-weight:600}
+  nav button.active{background:var(--accent);color:var(--on-accent);font-weight:600}
   button:focus-visible,.scheme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .view{display:none}.view.active{display:block}
   .grid{display:grid;grid-template-columns:1fr;gap:16px}
   @media(min-width:820px){.grid{grid-template-columns:1fr 1fr}}
-  .card{background:linear-gradient(180deg,var(--panel),#161a23);border:1px solid var(--line);
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
     border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
   .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
-  textarea,input[type=text],input[type=password],select{width:100%;background:#0a0c11;color:var(--text);
+  textarea,input[type=text],input[type=password],select{width:100%;background:var(--input);color:var(--text);
     border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;
     font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
   textarea{font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;min-height:100px}
   textarea:focus,input:focus,select:focus{border-color:var(--accent)}
-  .out{background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:90px;
+  .out{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:90px;
     font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre-wrap;
     word-break:break-word;overflow-wrap:anywhere}
   .out[hidden]{display:none}
   .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .grow{flex:1}
-  button.btn{background:var(--accent);color:#0b1220;border:none;border-radius:10px;padding:12px 16px;
+  button.btn{background:var(--accent);color:var(--on-accent);border:none;border-radius:10px;padding:12px 16px;
     font-size:15px;font-weight:600;cursor:pointer;min-height:44px;
     touch-action:manipulation;-webkit-user-select:none;user-select:none}
   button.btn:hover{filter:brightness(1.1)}
@@ -57,12 +63,12 @@
   button.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
   button.btn.good{background:var(--good);color:#08130c}
   .schemes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-  .scheme{background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  .scheme{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
     cursor:pointer;color:var(--muted);text-align:left;font:inherit;min-height:44px;
     touch-action:manipulation}
   .scheme b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
   .scheme small{font-size:12px;line-height:1.35}
-  .scheme.on{border-color:var(--accent);background:#132038}
+  .scheme.on{border-color:var(--accent);background:var(--sel)}
   .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:999px;
     display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hint{font-size:12px;color:var(--muted);line-height:1.5}
@@ -70,7 +76,7 @@
     min-height:44px}
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
   @media(min-width:500px){.stats{grid-template-columns:repeat(4,1fr)}}
-  .stat{background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .stat{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px}
   .stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase}
   .chars{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.9;word-break:break-word}
   .c{padding:1px 3px;border-radius:4px;display:inline-block}
@@ -95,24 +101,38 @@
   .drop.over,.drop:hover{border-color:var(--accent);color:var(--text)}
   #imgFile:focus-visible + .drop{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
   input:disabled{opacity:.5;cursor:not-allowed}
-  #imgCanvas{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#0a0c11;
+  #imgCanvas{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--input);
     display:block;margin:0 auto}
   #imgPreview{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:none;
     touch-action:manipulation}
   .downloadRow{display:flex;flex-direction:column;gap:8px}
   .downloadRow .row{width:100%}
   .downloadRow .row button{flex:1;min-width:140px}
-  .imgNote{background:#0a0c11;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  .imgNote{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
     font-size:13px;color:var(--text);line-height:1.5}
   .imgNote b{color:var(--good)}
   .copyOk{background:#1e3a2a;border-color:#23402c;color:var(--good)}
+  .bit-same{color:var(--good)}
+  .bit-diff{color:var(--bad);font-weight:700;background:#40252a;border-radius:3px}
+  #imgBits[hidden]{display:none}
+  .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:280px;
+    overflow-y:auto;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:8px}
+  .picker[hidden]{display:none}
+  .picker button{background:none;border:1px solid transparent;border-radius:8px;font-size:22px;
+    padding:4px 0;cursor:pointer;min-height:40px;line-height:1}
+  .picker button:hover,.picker button:focus-visible{border-color:var(--accent)}
+  .picker button.sel{background:var(--sel);border-color:var(--accent)}
+  .em{background:none;border:1px solid var(--line);border-radius:8px;font-size:20px;padding:2px 8px;
+    cursor:pointer;min-height:40px;line-height:1}
+  .em:hover,.em:focus-visible{border-color:var(--accent)}
+  #recentWrap[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Steghide</h1>
-    <span class="sub">Hide, find and strip hidden data in text and images. Works on desktop and mobile, entirely in your browser.</span>
+    <button type="button" class="btn ghost" id="btnTheme" style="margin-left:auto">☀ Light</button>
   </header>
 
   <nav id="nav" aria-label="Sections">
@@ -123,15 +143,14 @@
     <button data-view="tools">🛠 Tools</button>
   </nav>
 
-  <!-- ENCODE -->
   <section class="view active" id="v-encode" aria-label="Encode">
     <div class="grid">
       <div class="card">
         <label class="label" for="encMsg">1 · Secret message</label>
-        <textarea id="encMsg">meet me at noon</textarea>
+        <textarea id="encMsg" placeholder="Type your secret message…"></textarea>
 
         <label class="label" for="encCover">2 · Cover text (what people see)</label>
-        <textarea id="encCover" style="min-height:70px">great party 😀 see you there</textarea>
+        <textarea id="encCover" style="min-height:70px" placeholder="Type the text people will see…"></textarea>
 
         <div class="label" id="methodLabel">3 · Method</div>
         <div class="schemes" id="schemes" role="group" aria-labelledby="methodLabel"></div>
@@ -139,9 +158,17 @@
         <div class="row" id="carrierRow">
           <label class="hint" for="carrier">Carrier emoji</label>
           <input type="text" id="carrier" value="😀" style="width:90px;text-align:center" autocomplete="off">
-          <label class="check grow" style="justify-content:flex-end">
-            <input type="checkbox" id="spacer"> Add a space after the hidden part
-          </label>
+          <button type="button" class="btn ghost" id="btnPickEmoji" aria-expanded="false" aria-controls="emojiPicker">🎨 Pick emoji</button>
+        </div>
+        <div id="recentWrap" hidden>
+          <div class="label" style="margin-bottom:6px">Recent</div>
+          <div class="row" id="recentEmoji"></div>
+        </div>
+        <div class="picker" id="emojiPicker" role="group" aria-label="Carrier emoji choices" hidden></div>
+        <div class="stack" id="encPassWrap">
+          <label class="label" for="encPass">4 · Password (optional, text methods)</label>
+          <input type="password" id="encPass" autocomplete="new-password" placeholder="Leave empty for no encryption">
+          <div class="hint">Encrypts the secret with AES-256-GCM. Use at least 12 characters, ideally several random words. The password is never saved in presets. A lost password cannot be recovered.</div>
         </div>
       </div>
 
@@ -161,12 +188,13 @@
     </div>
   </section>
 
-  <!-- DECODE -->
   <section class="view" id="v-decode" aria-label="Decode">
     <div class="grid">
       <div class="card">
         <label class="label" for="decIn">Paste suspicious text</label>
         <textarea id="decIn" style="min-height:180px" placeholder="Paste text here…"></textarea>
+        <label class="label" for="decPass">Password (only if the message is encrypted)</label>
+        <input type="password" id="decPass" autocomplete="current-password" placeholder="Leave empty if none">
         <div class="row">
           <label class="sr" for="decMode">Decoder mode</label>
           <select id="decMode" style="width:auto;flex:1;min-width:0">
@@ -199,11 +227,12 @@
     </div>
   </section>
 
-  <!-- SCAN -->
   <section class="view" id="v-scan" aria-label="Scan">
     <div class="card">
       <label class="label" for="scanIn">Paste any text to check it for hidden characters</label>
       <textarea id="scanIn" style="min-height:140px" placeholder="Paste text here…"></textarea>
+      <label class="label" for="scanPass">Password (only if the hidden message is encrypted)</label>
+      <input type="password" id="scanPass" autocomplete="current-password" placeholder="Leave empty if none">
       <div class="row">
         <button class="btn" id="btnScan">Scan</button>
         <button class="btn ghost" id="btnStrip">Strip hidden characters</button>
@@ -216,7 +245,6 @@
     </div>
   </section>
 
-  <!-- IMAGE -->
   <section class="view" id="v-image" aria-label="Image">
     <div class="grid">
       <div class="card">
@@ -236,7 +264,7 @@
           <textarea id="imgMsg" placeholder="Type the message to hide…"></textarea>
           <label class="label" for="imgPass">Password (optional)</label>
           <input type="password" id="imgPass" autocomplete="new-password" placeholder="Leave empty for no encryption">
-          <div class="hint" id="imgPassHint">With a password the message is encrypted (AES-256-GCM). If you forget it, the message cannot be recovered.</div>
+          <div class="hint" id="imgPassHint">With a password the message is encrypted (AES-256-GCM). Use at least 12 characters, ideally several random words. If you forget it, the message cannot be recovered.</div>
           <div class="row">
             <button type="button" class="btn" id="btnImgHide">Hide message</button>
             <span class="grow"></span>
@@ -260,9 +288,14 @@
         <div class="out" id="imgEmpty">No image loaded yet.</div>
         <canvas id="imgCanvas" hidden></canvas>
         <div class="hint" id="imgInfo"></div>
+        <div class="row"><button type="button" class="btn ghost" id="btnBits" aria-expanded="false" aria-controls="imgBits" disabled>🔢 Show binary</button></div>
+        <div class="stack" id="imgBits" hidden>
+          <div class="label">Data bits, first 96 bytes of this image</div>
+          <div class="out" id="bitsOut"></div>
+        </div>
 
         <div class="stack" id="imgHideResult" hidden>
-          <div class="imgNote"><b>Message hidden.</b> Use any option below — copy the image to your clipboard, open it in a new tab, or save it. Whatever works on your device.</div>
+          <div class="imgNote"><b>Message hidden.</b> Use any option below, copy the image to your clipboard, open it in a new tab, or save it. Whatever works on your device.</div>
 
           <div class="downloadRow">
             <div class="row">
@@ -281,7 +314,7 @@
 
           <span class="pill" id="imgFileName" style="align-self:flex-start"></span>
           <img id="imgPreview" alt="Preview of the hidden image">
-          <div class="hint">Send it as a <b>file, document, or pasted image</b> — chat apps that recompress to JPEG will destroy the data.</div>
+          <div class="hint">Send it as a <b>file, document, or pasted image</b>, chat apps that recompress to JPEG will destroy the data.</div>
           <div class="hint" id="imgSaveHint">If none of the buttons work, right-click the preview (or long-press on mobile) and choose <b>Save image as…</b> / <b>Copy image</b>.</div>
         </div>
 
@@ -293,7 +326,6 @@
     </div>
   </section>
 
-  <!-- TOOLS -->
   <section class="view" id="v-tools" aria-label="Tools">
     <div class="grid">
       <div class="card">
@@ -308,13 +340,39 @@
         <div class="out" id="b64DecOut" aria-live="off">Text appears here.</div>
         <div class="row"><button class="btn good" id="btnCopyB64Dec">📋 Copy</button></div>
       </div>
+      <div class="card">
+        <div class="label">Text, binary and hex</div>
+        <label class="sr" for="convMode">Conversion</label>
+        <select id="convMode">
+          <option value="t2b">Text → binary</option>
+          <option value="t2h">Text → hex</option>
+          <option value="b2t">Binary → text</option>
+          <option value="h2t">Hex → text</option>
+        </select>
+        <textarea id="convIn" style="min-height:110px" placeholder="Type or paste here…"></textarea>
+        <div class="out" id="convOut" aria-live="polite">Result appears here.</div>
+        <div class="row"><button class="btn good" id="btnCopyConv">📋 Copy</button></div>
+        <div class="hint">Text is converted as UTF-8, so one character can take more than one byte. Binary is groups of 8 digits (0 or 1). Hex is pairs of digits (0-9, a-f).</div>
+      </div>
+      <div class="card">
+        <div class="label">Hash (SHA-256): file or text</div>
+        <label class="drop" id="hashDrop" for="hashFile">
+          <b>Choose a file or drop one here</b>
+          <small>The file is read in your browser and is not uploaded.</small>
+        </label>
+        <input type="file" id="hashFile" class="sr">
+        <label class="label" for="hashText">Or type or paste text</label>
+        <textarea id="hashText" style="min-height:80px" placeholder="Type or paste text to hash…"></textarea>
+        <div class="out" id="hashOut">No file or text yet.</div>
+        <div class="row"><button class="btn good" id="btnCopyHash">📋 Copy hash</button></div>
+        <div class="hint">If the file was changed in any way, its hash changes completely, so a match means the file is identical to the original.</div>
+      </div>
     </div>
   </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ---------- Core ---------- */
 const VS_BASE = 0xE0100;
 const ZW4 = ["\u200B","\u200C","\u200D","\u2060"];
 const ZW2 = ["\u200B","\u200C"];
@@ -349,7 +407,6 @@ const HINTS = {
 };
 let scheme = "vs";
 
-/* ---------- Encoding ---------- */
 function encodeVSPayload(msg){
   let s = ""; for(const b of enc.encode(msg)) s += String.fromCodePoint(VS_BASE + b); return s;
 }
@@ -369,36 +426,48 @@ function interleave(payload, cover){
 function getCarrier(){
   return [...$("carrier").value.trim()][0] || "😀";
 }
-function encode(){
+async function encode(){
   const msg = $("encMsg").value, cover = $("encCover").value;
-  const carrier = getCarrier(), spacer = $("spacer").checked ? " " : "";
+  const carrier = getCarrier(), spacer = " ";
   if(!msg) return {out:"", err:"Type a secret message first.", bytes:0};
-  const bytes = enc.encode(msg).length;
+  const pass = $("encPass").value;
+  const usePass = !!pass && ENCRYPTABLE.has(scheme);
+  if(usePass && !canCrypto) return {out:"", err:"Encryption needs a secure context (https or a local file).", bytes:0};
+  if(usePass && passwordProblem(pass)) return {out:"", err: passwordProblem(pass), bytes:0};
+  const body = usePass ? await sealText(msg, pass) : msg;
+  const bytes = enc.encode(body).length;
   let out;
   switch(scheme){
     case "vs": {
-      const payload = encodeVSPayload(msg) + spacer;
+      const payload = encodeVSPayload(body) + spacer;
       out = cover.includes(carrier)
         ? cover.replace(carrier, carrier + payload)
         : carrier + payload + cover;
       break;
     }
-    case "zw4": out = interleave(encodeZWPayload(msg, ZW4, 2), cover) + spacer; break;
-    case "zw2": out = interleave(encodeZWPayload(msg, ZW2, 1), cover) + spacer; break;
+    case "zw4": out = interleave(encodeZWPayload(body, ZW4, 2), cover) + spacer; break;
+    case "zw2": out = interleave(encodeZWPayload(body, ZW2, 1), cover) + spacer; break;
     case "b64": out = b64Encode(msg); break;
     case "rev": out = [...msg].reverse().join(""); break;
   }
-  return {out, bytes};
+  return {out, bytes, encrypted: usePass};
 }
 
 let announceT;
 function announce(msg){ $("encAnnounce").textContent = msg; }
-function refreshEncode(){
-  const r = encode();
+let encSeq = 0;
+async function refreshEncode(){
+  const seq = ++encSeq;
+  const r = await encode();
+  if(seq !== encSeq) return;
   $("encOut").textContent = r.err || r.out;
-  $("encInfo").textContent = r.bytes + " bytes hidden";
+  let info = r.bytes + " bytes hidden";
+  if(r.encrypted) info += " · encrypted";
+  $("encInfo").textContent = info;
   $("encHint").textContent = HINTS[scheme];
   $("carrierRow").style.display = SCHEMES[scheme].carrier ? "flex" : "none";
+  $("encPassWrap").style.display = ENCRYPTABLE.has(scheme) ? "" : "none";
+  if(!SCHEMES[scheme].carrier) closePicker();
   closePreview();
   clearTimeout(announceT);
   announceT = setTimeout(() => announce(r.err ? r.err : `Encoded. ${r.bytes} bytes hidden.`), 900);
@@ -426,7 +495,6 @@ function syncSchemes(){
   });
 }
 
-/* ---------- Decoding ---------- */
 function decodeVS(text){
   const bytes = [];
   for(const ch of text){ const cp = ch.codePointAt(0); if(isVS(cp)) bytes.push(cp - VS_BASE); }
@@ -484,7 +552,6 @@ function renderChars(el, text){
   }
 }
 
-/* ---------- Strip / Base64 ---------- */
 function stripInvisible(text){
   let out=""; for(const ch of text){ if(!isInvisible(ch.codePointAt(0))) out+=ch; } return out;
 }
@@ -502,7 +569,6 @@ function b64Decode(s){
   }catch{ return null; }
 }
 
-/* ---------- UI helpers ---------- */
 let toastT;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
@@ -518,7 +584,7 @@ async function copyText(txt, msg="Copied"){
       document.execCommand("copy"); ta.remove();
     }
     toast(msg); announce(msg);
-  }catch{ toast("Copy blocked by browser — select the text and copy manually"); }
+  }catch{ toast("Copy blocked by browser, select the text and copy manually"); }
 }
 function closePreview(){
   $("encPreview").hidden = true;
@@ -526,7 +592,6 @@ function closePreview(){
   $("btnPreview").setAttribute("aria-expanded", "false");
 }
 
-/* ---------- Wiring ---------- */
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#nav button").forEach(x=>{
     const on = x===b;
@@ -542,11 +607,10 @@ $("carrier").addEventListener("input", ()=>{
   if(chars.length > 1){ $("carrier").value = chars[0]; toast("Only one character is used as the carrier"); }
   refreshEncode();
 });
-$("spacer").onchange = refreshEncode;
-$("btnCopyEnc").onclick = () => {
-  const out = $("encOut").textContent;
-  if(!encode().bytes) return toast("Type a secret message first");
-  copyText(out, "Encoded text copied");
+$("btnCopyEnc").onclick = async () => {
+  const r = await encode();
+  if(!r.bytes) return toast("Type a secret message first");
+  copyText(r.out, "Encoded text copied");
 };
 $("btnPreview").onclick = () => {
   const panel = $("encPreview");
@@ -557,12 +621,20 @@ $("btnPreview").onclick = () => {
   $("btnPreview").setAttribute("aria-expanded", "true");
 };
 
-$("btnDecode").onclick = () => {
+$("btnDecode").onclick = async () => {
   const text = $("decIn").value;
   const res = decode(text, $("decMode").value);
-  $("decOut").textContent = res.length
-    ? res.map(r=>`[${r.label}]\n${r.val}`).join("\n\n")
-    : (text.trim() ? "No hidden message found." : "Paste some text first.");
+  const pass = $("decPass").value;
+  if(!res.length){
+    $("decOut").textContent = text.trim() ? "No hidden message found." : "Paste some text first.";
+  }else{
+    const parts = [];
+    for(const r of res){
+      const val = isSealed(r.val) ? await openSealed(r.val, pass) : r.val;
+      parts.push(`[${r.label}]\n${val}`);
+    }
+    $("decOut").textContent = parts.join("\n\n");
+  }
   renderChars($("decChars"), text);
 };
 $("btnClearDec").onclick = () => { $("decIn").value=""; $("decOut").textContent="Nothing decoded yet."; $("decChars").innerHTML=""; };
@@ -583,7 +655,7 @@ $("btnStripDec").onclick = () => {
 };
 
 let lastReport = "";
-$("btnScan").onclick = () => {
+$("btnScan").onclick = async () => {
   const text = $("scanIn").value;
   let vs=0, zw=0, visible=0;
   for(const ch of text){
@@ -598,7 +670,12 @@ $("btnScan").onclick = () => {
   else {
     report.push(`Found ${vs+zw} invisible characters.`);
     const dec = decode(text, "auto").filter(r=>r.label!=="Base64");
-    if(dec.length) dec.forEach(r=>report.push(`[${r.label}] ${r.val}`));
+    if(dec.length){
+      for(const r of dec){
+        const val = isSealed(r.val) ? await openSealed(r.val, $("scanPass").value) : r.val;
+        report.push(`[${r.label}] ${val}`);
+      }
+    }
     else report.push("They do not form a recognisable hidden message.");
   }
   lastReport = report.join("\n");
@@ -621,7 +698,26 @@ $("btnCopyB64Dec").onclick = () => {
   copyText(r, "Text copied");
 };
 
-/* ---------- Image mode ---------- */
+function bitsOf(data, startBit, n){
+  const out = [];
+  for(let k = startBit; k < startBit + n; k++){
+    const idx = ((k/3)|0)*4 + (k%3);
+    out.push(data[idx] & 1);
+  }
+  return out;
+}
+function renderBits(){
+  if(!img) return;
+  const BYTES = 96, N = BYTES * 8;
+  const bits = bitsOf(img.shown.data, 0, N);
+  let out = "";
+  for(let i = 0; i < N; i++){
+    if(i && i % 8 === 0) out += " ";
+    out += bits[i];
+  }
+  $("bitsOut").textContent = out;
+}
+
 const MAGIC = [0x53,0x54,0x47,0x31];
 const HDR = 9;
 const CRYPTO_OVERHEAD = 16 + 12 + 16;
@@ -659,23 +755,25 @@ function readBytes(d, startByte, n){
   return out;
 }
 
-async function deriveKey(pass, salt){
+const PBKDF2_OLD = 200000;
+const PBKDF2_NEW = 1000000;
+async function deriveKey(pass, salt, iters){
   const base = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    {name:"PBKDF2", salt, iterations:200000, hash:"SHA-256"},
+    {name:"PBKDF2", salt, iterations:iters, hash:"SHA-256"},
     base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
 }
 async function encryptBytes(bytes, pass){
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(pass, salt);
+  const key = await deriveKey(pass, salt, PBKDF2_NEW);
   const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, bytes));
   const out = new Uint8Array(28 + ct.length);
   out.set(salt, 0); out.set(iv, 16); out.set(ct, 28);
   return out;
 }
-async function decryptBytes(bytes, pass){
-  const key = await deriveKey(pass, bytes.slice(0,16));
+async function decryptBytes(bytes, pass, iters){
+  const key = await deriveKey(pass, bytes.slice(0,16), iters);
   return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv: bytes.slice(16,28)}, key, bytes.slice(28)));
 }
 
@@ -737,6 +835,8 @@ function resetImgResults(){
 
 function clearImgUi(){
   img = null;
+  $("btnBits").disabled = true;
+  $("imgBits").hidden = true;
   $("imgCanvas").hidden = true;
   $("imgEmpty").hidden = false;
   $("imgInfo").textContent = "";
@@ -768,6 +868,8 @@ async function loadImageFile(file){
     img = {w, h, name: file.name.replace(/\.[^.]+$/, "") || "image", imageData: original, shown};
     c.hidden = false;
     $("imgEmpty").hidden = true;
+    $("btnBits").disabled = false;
+    $("imgBits").hidden = true;
     const cap = capacityBytes();
     const usable = Math.max(0, cap - HDR);
     $("imgInfo").textContent = cap < HDR
@@ -829,7 +931,9 @@ async function hideInImage(){
     let payload = enc.encode(msg), flags = 0;
     if(pass){
       if(!canCrypto) return toast("Encryption is not available in this browser context");
-      payload = await encryptBytes(payload, pass); flags = 1;
+      const bad = passwordProblem(pass);
+      if(bad) return toast(bad);
+      payload = await encryptBytes(payload, pass); flags = 3;
     }
     const full = new Uint8Array(HDR + payload.length);
     full.set(MAGIC, 0); full[4] = flags;
@@ -841,6 +945,7 @@ async function hideInImage(){
     const copyData = new Uint8ClampedArray(img.imageData.data);
     writeBytes(copyData, full);
     img.shown = new ImageData(copyData, img.w, img.h);
+    if(!$("imgBits").hidden) renderBits();
     setLsb(false);
 
     const canvas = $("imgCanvas");
@@ -853,7 +958,6 @@ async function hideInImage(){
     stegoUrl = URL.createObjectURL(blob);
     stegoName = img.name + "-hidden.png";
 
-    // Pre-compute the data URL and Base64 so the copy buttons are synchronous
     try{ stegoDataUrl = await blobToDataUrl(blob); }catch{}
     try{ stegoBase64 = stegoDataUrl ? stegoDataUrl.split(",")[1] : null; }catch{}
 
@@ -873,7 +977,7 @@ async function hideInImage(){
     setImgMode("hide");
     $("imgPass").value = "";
     updateCap();
-    toast("Message hidden — copy the image, or paste it anywhere");
+    toast("Message hidden, copy the image, or paste it anywhere");
   }catch(e){
     console.error("hide failed", e);
     toast("Hide failed" + (e && e.message ? ": " + e.message : ""));
@@ -907,7 +1011,7 @@ async function revealFromImage(){
       const pass = $("imgPassRev").value;
       if(!pass) return show("This message is password-protected. Enter the password and try again.", true);
       if(payload.length < CRYPTO_OVERHEAD) return show("The encrypted data is damaged.", true);
-      try{ payload = await decryptBytes(payload, pass); }
+      try{ payload = await decryptBytes(payload, pass, (flags & 2) ? PBKDF2_NEW : PBKDF2_OLD); }
       catch{ return show("Wrong password, or the data is damaged.", true); }
     }
     const text = bytesToText(payload);
@@ -919,21 +1023,19 @@ async function revealFromImage(){
   }
 }
 
-/* --- Image output actions --- */
 async function copyImageToClipboard(){
   if(!stegoBlob) return toast("Hide a message first");
   if(!canClipboardImage){
-    return toast("Image clipboard not supported here — use Copy data URL instead");
+    return toast("Image clipboard not supported here, use Copy data URL instead");
   }
   try{
-    // Re-decode the blob into a PNG just in case; ClipboardItem accepts the blob directly.
     const item = new ClipboardItem({"image/png": stegoBlob});
     await navigator.clipboard.write([item]);
     const btn = $("btnImgCopyImage");
     btn.classList.add("copyOk");
     btn.textContent = "✓ Copied image";
     setTimeout(() => { btn.classList.remove("copyOk"); btn.textContent = "📋 Copy image"; }, 1800);
-    toast("Image copied — paste it anywhere (Ctrl/Cmd+V or long-press Paste)");
+    toast("Image copied, paste it anywhere (Ctrl/Cmd+V or long-press Paste)");
   }catch(e){
     console.error("clipboard write failed", e);
     toast("Clipboard blocked (" + (e && e.name ? e.name : "error") + "). Trying Copy data URL…");
@@ -946,7 +1048,7 @@ async function copyDataUrlToClipboard(){
     if(!stegoBlob) return toast("Hide a message first");
     try{ stegoDataUrl = await blobToDataUrl(stegoBlob); }catch{ return toast("Could not prepare data URL"); }
   }
-  await copyText(stegoDataUrl, "Data URL copied — paste into an <img src> or address bar");
+  await copyText(stegoDataUrl, "Data URL copied, paste into an <img src> or address bar");
 }
 
 async function copyBase64ToClipboard(){
@@ -957,7 +1059,6 @@ async function copyBase64ToClipboard(){
   await copyText(stegoBase64, "Base64 copied");
 }
 
-/* The download path — File System Access first, then anchor, then new tab */
 function saveStego(){
   if(!stegoBlob || !stegoName) return toast("Hide a message first");
   if(canFilePicker){
@@ -1006,7 +1107,7 @@ function fallbackDownload(){
     toast("Download started. If nothing appears, use Copy image or Open in new tab");
   }catch(e){
     console.error("anchor download failed", e);
-    toast("Download blocked — use Copy image or Open in new tab");
+    toast("Download blocked, use Copy image or Open in new tab");
   }
 }
 
@@ -1015,12 +1116,12 @@ function openStegoInTab(){
   try{
     const url = URL.createObjectURL(stegoBlob);
     const w = window.open(url, "_blank", "noopener");
-    if(!w) return toast("Popup blocked — use Copy image instead");
+    if(!w) return toast("Popup blocked, use Copy image instead");
     setTimeout(() => { try{ URL.revokeObjectURL(url); }catch{} }, 60000);
-    toast("Opened in a new tab — long-press (mobile) or right-click (desktop) to save");
+    toast("Opened in a new tab, long-press (mobile) or right-click (desktop) to save");
   }catch(e){
     console.error("open failed", e);
-    toast("Could not open new tab — use Copy image instead");
+    toast("Could not open new tab, use Copy image instead");
   }
 }
 
@@ -1034,7 +1135,7 @@ async function shareStego(){
   }catch(e){
     if(e && e.name === "AbortError") return;
     console.error("share failed", e);
-    toast("Share failed — use Copy image instead");
+    toast("Share failed, use Copy image instead");
   }
 }
 
@@ -1062,6 +1163,14 @@ function initImageMode(){
   $("btnImgOpen").onclick = openStegoInTab;
   $("btnImgShare").onclick = shareStego;
   $("btnImgLsb").onclick = () => { if(!img) return toast("Choose an image first"); setLsb(!lsbOn); };
+  $("btnBits").onclick = () => {
+    if(!img) return toast("Choose an image first");
+    const panel = $("imgBits");
+    panel.hidden = !panel.hidden;
+    $("btnBits").setAttribute("aria-expanded", String(!panel.hidden));
+    $("btnBits").textContent = panel.hidden ? "🔢 Show binary" : "Hide binary";
+    if(!panel.hidden) renderBits();
+  };
   $("btnImgCopy").onclick = () => {
     if(!revealShown || revealIsError) return toast("Nothing to copy");
     copyText($("imgRevealOut").textContent, "Message copied");
@@ -1077,6 +1186,214 @@ document.addEventListener("keydown", e=>{
     if(v==="v-image") $("btnImgReveal").click();
   }
 });
+
+
+const EMOJI_SET = `
+😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👹 👺 👻 👽 👾 🤖
+👋 🤚 🖐 ✋ 🖖 👌 🤌 🤏 ✌ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍ 💅 🤳 💪 🦾 🦵 🦶 👂 👃 🧠 🦷 🦴 👀 👅 👄 👶 🧒 👦 👧 🧑 👨 👩 🧓 👴 👵 🙋 🙆 🙅 💁 🙇 🤦 🤷 💆 💇 🚶 🏃 💃 🕺 🧘 🛀 🛌 👭 👫 👬 💏 💑 👪
+🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🐣 🐥 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🦟 🦗 🕷 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🐈 🐓 🦃 🦚 🦜 🦢 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿 🦔 🐾 🐉 🐲
+🌵 🎄 🌲 🌳 🌴 🌱 🌿 ☘ 🍀 🎍 🎋 🍃 🍂 🍁 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌛 🌜 🌚 🌕 🌖 🌗 🌘 🌑 🌒 🌓 🌔 🌙 🌎 🌍 🌏 🪐 💫 ⭐ 🌟 ✨ ⚡ ☄ 💥 🔥 🌪 🌈 ☀ 🌤 ⛅ 🌥 ☁ 🌦 🌧 ⛈ 🌩 🌨 ❄ ☃ ⛄ 🌬 💨 💧 💦 ☔ ☂ 🌊 🌫
+🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶 🫑 🌽 🥕 🫒 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🥙 🧆 🌮 🌯 🥗 🥘 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 ☕ 🫖 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽 🥣 🥡 🥢 🧂
+⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸ 🥌 🎿 ⛷ 🏂 🪂 🏋 🤼 🤸 ⛹ 🤺 🤾 🏌 🏇 🏄 🏊 🤽 🚣 🧗 🚴 🚵 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟ 🎯 🎳 🎮 🎰 🧩
+🚗 🚕 🚙 🚌 🚎 🏎 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🏍 🛵 🚲 🛴 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚟 🚃 🚋 🚞 🚝 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈ 🛫 🛬 🛩 💺 🛰 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥 🛳 ⛴ 🚢 ⚓ ⛽ 🚧 🚦 🚥 🗺 🗿 🗽 🗼 🏰 🏯 🏟 🎡 🎢 🎠 ⛲ ⛱ 🏖 🏝 🏜 🌋 ⛰ 🏔 🗻 🏕 ⛺ 🛖 🏠 🏡 🏘 🏚 🏗 🏭 🏢 🏬 🏣 🏤 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛 ⛪ 🕌 🕍 🛕 🕋 ⛩ 🛤 🛣 🗾 🎑 🏞 🌅 🌄 🌠 🎇 🎆 🌇 🌆 🏙 🌃 🌌 🌉 🌁
+⌚ 📱 📲 💻 ⌨ 🖥 🖨 🖱 🖲 🕹 🗜 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽 🎞 📞 ☎ 📟 📠 📺 📻 🎙 🎚 🎛 🧭 ⏱ ⏲ ⏰ 🕰 ⌛ ⏳ 📡 🔋 🔌 💡 🔦 🕯 🪔 🧯 🛢 💸 💵 💴 💶 💷 🪙 💰 💳 💎 ⚖ 🪜 🧰 🪛 🔧 🔨 ⚒ 🛠 ⛏ 🪚 🔩 ⚙ 🧱 ⛓ 🧲 🔫 💣 🧨 🪓 🔪 🗡 ⚔ 🛡 🚬 ⚰ 🪦 ⚱ 🏺 🔮 📿 🧿 💈 ⚗ 🔭 🔬 🕳 🩹 🩺 💊 💉 🩸 🧬 🦠 🧫 🧪 🌡 🧹 🪠 🧺 🧻 🚽 🚰 🚿 🛁 🧼 🪥 🪒 🧽 🪣 🧴 🛎 🔑 🗝 🚪 🪑 🛋 🛏 🧸 🪆 🖼 🪞 🪟 🛍 🛒 🎁 🎈 🎏 🎀 🪄 🪅 🎊 🎉 🎎 🏮 🎐 🧧 ✉ 📩 📨 📧 💌 📥 📤 📦 🏷 🪧 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 🗒 🗓 📆 📅 🗑 📇 🗃 🗳 🗄 📋 📁 📂 🗂 🗞 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎 🖇 📐 📏 🧮 📌 📍 ✂ 🖊 🖋 ✒ 🖌 🖍 📝 ✏ 🔍 🔎 🔏 🔐 🔒 🔓
+❤ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣ 💕 💞 💓 💗 💖 💘 💝 💟 ☮ ✝ ☪ 🕉 ☸ ✡ 🔯 🕎 ☯ ☦ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛ 🉑 ☢ ☣ 📴 📳 🈶 🈚 🈸 🈺 🈷 ✴ 🆚 💮 🉐 ㊙ ㊗ 🈴 🈵 🈹 🈲 🅰 🅱 🆎 🆑 🅾 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼ ⁉ 🔅 🔆 〽 ⚠ 🚸 🔱 ⚜ 🔰 ♻ ✅ 🈯 💹 ❇ ✳ ❎ 🌐 💠 Ⓜ 🌀 💤 🏧 🚾 ♿ 🅿 🛗 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧ 🚻 🚮 🎦 📶 🈁 🔣 ℹ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 🔟 🔢 ⏏ ▶ ⏸ ⏯ ⏹ ⏺ ⏭ ⏮ ⏩ ⏪ ⏫ ⏬ ◀ 🔼 🔽 ➡ ⬅ ⬆ ⬇ ↗ ↘ ↙ ↖ ↕ ↔ ↪ ↩ ⤴ ⤵ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖ ♾ 💲 💱 ™ © ® 〰 ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔ ☑ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪ ▫ ◾ ◽ ◼ ◻ ⬛ ⬜ 🔈 🔇 🔉 🔊 🔔 🔕 📣 📢 💬 💭 🗯 ♠ ♣ ♥ ♦ 🃏 🎴 🀄 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛
+`.split(/\s+/).filter(Boolean);
+const EMOJI_UNIQUE = [...new Set(EMOJI_SET)];
+
+function renderPicker(){
+  const grid = $("emojiPicker");
+  if(!grid.childElementCount){
+    for(const e of EMOJI_UNIQUE){
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = e;
+      b.title = e;
+      b.setAttribute("aria-label", "Use " + e + " as carrier");
+      b.dataset.e = e;
+      b.onclick = () => pickEmoji(e);
+      grid.appendChild(b);
+    }
+  }
+  const cur = getCarrier();
+  grid.querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.e === cur));
+}
+function openPicker(){
+  renderPicker(); renderRecent();
+  $("emojiPicker").hidden = false;
+  $("btnPickEmoji").setAttribute("aria-expanded", "true");
+  $("btnPickEmoji").textContent = "✖ Close";
+}
+function closePicker(){
+  const p = $("emojiPicker");
+  if(!p) return;
+  p.hidden = true;
+  $("recentWrap").hidden = true;
+  $("btnPickEmoji").setAttribute("aria-expanded", "false");
+  $("btnPickEmoji").textContent = "🎨 Pick emoji";
+}
+function pickEmoji(e){
+  $("carrier").value = e;
+  const recent = store.get("steg.recent", []).filter(x => x !== e);
+  recent.unshift(e);
+  store.set("steg.recent", recent.slice(0, 5));
+  renderRecent(); renderPicker();
+  refreshEncode();
+  toast("Carrier set to " + e);
+}
+$("btnPickEmoji").onclick = () => $("emojiPicker").hidden ? openPicker() : closePicker();
+
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+
+const ENC_PREFIX = "ENC2:";
+const ENC_PREFIX_OLD = "ENC1:";
+const isSealed = v => v.startsWith(ENC_PREFIX) || v.startsWith(ENC_PREFIX_OLD);
+function passwordProblem(p){
+  if(p.length < 12) return "Password too short. Use at least 12 characters, for example several random words.";
+  if(/^(.)\1+$/.test(p)) return "Password must not be one repeated character.";
+  const classes = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(r => r.test(p)).length;
+  if(p.length < 16 && classes < 3) return "Use 16 or more characters, or mix letters, numbers and symbols.";
+  return "";
+}
+const ENCRYPTABLE = new Set(["vs","zw4","zw2"]);
+function bytesToB64(bytes){ let bin = ""; for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]); return btoa(bin); }
+function b64ToBytes(s){ const bin = atob(s); const out = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i); return out; }
+async function sealText(msg, pass){ return ENC_PREFIX + bytesToB64(await encryptBytes(enc.encode(msg), pass)); }
+async function openSealed(text, pass){
+  if(!pass) return "Encrypted message. Enter its password and run the check again.";
+  try{
+    const iters = text.startsWith(ENC_PREFIX) ? PBKDF2_NEW : PBKDF2_OLD;
+    const plain = await decryptBytes(b64ToBytes(text.slice(5)), pass, iters);
+    return bytesToText(plain) ?? "Decrypted, but the data is not valid text.";
+  }catch{ return "Wrong password, or the data is damaged."; }
+}
+$("encPass").addEventListener("input", refreshEncode);
+
+function renderRecent(){
+  const list = store.get("steg.recent", []), row = $("recentEmoji");
+  row.innerHTML = "";
+  $("recentWrap").hidden = !list.length;
+  for(const e of list){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "em"; b.textContent = e; b.title = e;
+    b.setAttribute("aria-label", "Use " + e + " as carrier");
+    b.onclick = () => pickEmoji(e);
+    row.appendChild(b);
+  }
+}
+
+function applyTheme(t){
+  document.body.classList.toggle("light", t === "light");
+  $("btnTheme").textContent = t === "light" ? "🌙 Dark" : "☀ Light";
+}
+$("btnTheme").onclick = () => {
+  const t = document.body.classList.contains("light") ? "dark" : "light";
+  store.set("steg.theme", t);
+  applyTheme(t);
+};
+applyTheme(store.get("steg.theme", "dark"));
+
+/* ---------- Text, binary and hex converter ---------- */
+let convResult = "";
+function bytesFromBinary(s){
+  const t = s.replace(/\s+/g, "");
+  if(!t) return null;
+  if(!/^[01]+$/.test(t) || t.length % 8) return "bad";
+  const out = new Uint8Array(t.length / 8);
+  for(let i = 0; i < out.length; i++) out[i] = parseInt(t.slice(i*8, i*8+8), 2);
+  return out;
+}
+function bytesFromHex(s){
+  const t = s.replace(/\s+/g, "").replace(/0x/gi, "");
+  if(!t) return null;
+  if(!/^[0-9a-fA-F]+$/.test(t) || t.length % 2) return "bad";
+  const out = new Uint8Array(t.length / 2);
+  for(let i = 0; i < out.length; i++) out[i] = parseInt(t.substr(i*2, 2), 16);
+  return out;
+}
+function convert(){
+  const mode = $("convMode").value, s = $("convIn").value;
+  if(!s.trim()) return "";
+  if(mode === "t2b") return [...enc.encode(s)].map(b => b.toString(2).padStart(8, "0")).join(" ");
+  if(mode === "t2h") return [...enc.encode(s)].map(b => b.toString(16).padStart(2, "0")).join(" ");
+  const bytes = mode === "b2t" ? bytesFromBinary(s) : bytesFromHex(s);
+  if(bytes === null) return "";
+  if(bytes === "bad") return mode === "b2t"
+    ? "Binary must be groups of 8 digits, each 0 or 1."
+    : "Hex must be pairs of digits 0-9 and a-f.";
+  const txt = bytesToText(bytes);
+  return txt == null ? "These bytes are not valid UTF-8 text." : txt;
+}
+function updateConvert(){
+  convResult = convert();
+  $("convOut").textContent = convResult || "Result appears here.";
+}
+["convMode", "convIn"].forEach(id => $(id).addEventListener("input", updateConvert));
+$("convMode").addEventListener("change", updateConvert);
+$("btnCopyConv").onclick = () => convResult ? copyText(convResult, "Result copied") : toast("Nothing to copy");
+
+/* ---------- File hash (SHA-256) ---------- */
+let hashResult = "";
+let hashSeq = 0;
+async function sha256Hex(data){
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function loadHashFile(file){
+  if(!file) return;
+  if(!canCrypto) return toast("Hashing needs a secure context (https or a local file)");
+  const seq = ++hashSeq;
+  $("hashText").value = "";
+  $("hashOut").textContent = "Hashing…";
+  try{
+    const h = await sha256Hex(await file.arrayBuffer());
+    if(seq !== hashSeq) return;
+    hashResult = h;
+    $("hashOut").textContent = file.name + "\n" + hashResult;
+  }catch(e){
+    console.error("hash failed", e);
+    if(seq !== hashSeq) return;
+    hashResult = "";
+    $("hashOut").textContent = "Could not hash that file.";
+  }
+}
+async function hashTyped(){
+  const text = $("hashText").value;
+  const seq = ++hashSeq;
+  if(!text){
+    hashResult = "";
+    $("hashOut").textContent = "No file or text yet.";
+      return;
+  }
+  if(!canCrypto){
+    hashResult = "";
+    $("hashOut").textContent = "Hashing needs a secure context (https or a local file).";
+      return;
+  }
+  try{
+    const h = await sha256Hex(enc.encode(text));
+    if(seq !== hashSeq) return;
+    hashResult = h;
+    $("hashOut").textContent = hashResult;
+  }catch(e){
+    console.error("text hash failed", e);
+    if(seq !== hashSeq) return;
+    hashResult = "";
+    $("hashOut").textContent = "Could not hash that text.";
+  }
+}
+$("hashText").addEventListener("input", hashTyped);
+
+$("hashFile").addEventListener("change", e => { loadHashFile(e.target.files[0]); e.target.value = ""; });
+const hashDrop = $("hashDrop");
+hashDrop.addEventListener("dragover", e => { e.preventDefault(); hashDrop.classList.add("over"); });
+hashDrop.addEventListener("dragleave", () => hashDrop.classList.remove("over"));
+hashDrop.addEventListener("drop", e => { e.preventDefault(); hashDrop.classList.remove("over"); loadHashFile(e.dataTransfer.files[0]); });
+$("btnCopyHash").onclick = () => hashResult ? copyText(hashResult, "Hash copied") : toast("Choose a file first");
 
 buildSchemes();
 refreshEncode();
