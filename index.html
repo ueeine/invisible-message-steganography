@@ -132,6 +132,8 @@
     cursor:pointer;min-height:44px}
   .btn.filebtn:hover{border-color:var(--accent);color:var(--accent)}
   .pw{display:flex;gap:8px} .pw input{flex:1;min-width:0}
+  .c.fake{background:#5a4a12;color:#ffe08a;font-weight:700}
+  body.light .c.fake{background:#fdeeb8;color:#6b4e00}
   .btn[hidden],.pill[hidden]{display:none}
   details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:8px 0;min-height:36px}
   #btnTheme{white-space:nowrap}
@@ -312,18 +314,43 @@
 
   <section class="view" id="v-scan" aria-label="Scan">
     <div class="card">
-      <label class="label" for="scanIn">Paste any text to check it for hidden characters</label>
+      <div class="row" role="group" aria-label="What to scan">
+        <button type="button" class="btn" id="scanModeText" aria-pressed="true">Text</button>
+        <button type="button" class="btn ghost" id="scanModeImage" aria-pressed="false">Image</button>
+      </div>
+      <div class="stack" id="scanTextPanel">
+      <label class="label" for="scanIn">Paste any text to check it for hidden characters and fake letters</label>
       <textarea id="scanIn" style="min-height:140px" placeholder="Paste text here…"></textarea>
       <div class="row">
         <button class="btn" id="btnScan">Scan</button>
         <button class="btn ghost" id="btnStrip">Strip hidden characters</button>
+        <button class="btn ghost" id="btnFixLook" hidden>Replace fake letters</button>
         <button class="btn ghost" id="btnCopyScanText">📋 Copy text</button>
         <button class="btn ghost" id="btnCopyScan">📋 Copy report</button>
         <button class="btn ghost" id="btnClearScan">Clear</button>
       </div>
       <div class="stats" id="scanStats"></div>
       <div class="out" id="scanReport" role="status" aria-live="polite">No scan yet.</div>
+      <div id="scanMap" hidden>
+        <div class="label" style="margin-bottom:6px">Where they are</div>
+        <div class="chars" id="scanChars"></div>
+        <div class="hint">Red = hidden · Yellow = fake letter · hover a character for details.</div>
+      </div>
       <div class="hint">Characters that joined emoji, flags, Persian, Indic and right-to-left text need are recognised and left alone.</div>
+      </div>
+      <div class="stack" id="scanImagePanel" hidden>
+        <input type="file" id="scanFile" accept="image/*" class="sr">
+        <label class="drop" id="scanDrop" for="scanFile">
+          <b>Choose an image, drop one here, or paste it</b>
+          <small>Use the original file. Pasting an image can lose data attached to it.</small>
+        </label>
+        <div class="out" id="scanImgReport" role="status" aria-live="polite">No image scanned yet.</div>
+        <div class="row">
+          <button class="btn ghost" id="btnCopyImgReport">📋 Copy report</button>
+          <button class="btn ghost" id="btnSaveExtra" hidden>💾 Save the extra data</button>
+        </div>
+        <div class="hint">This finds data attached to the file, messages made here without a password, and pixels that look heavily overwritten. It can't rule hidden data out: small or carefully scattered messages, including this page's password-protected ones, usually leave no visible trace.</div>
+      </div>
     </div>
   </section>
 
@@ -834,6 +861,185 @@ async function revealFromImage(im, pass){
 }
 const fmt = n => n < 1024 ? `${n} bytes` : n < 1048576 ? `${(n/1024).toFixed(1)} KB` : `${(n/1048576).toFixed(1)} MB`;
 
+/* ---------- Lookalike letters ---------- */
+// Letters from other alphabets that are drawn like Latin ones. Left: the imitation, right: what it passes for.
+const LOOKALIKE = {};
+for(const [name, from, to] of [
+  ["Cyrillic", "аеорсухіјѕһԁԛԝӏАВЕКМНОРСТУХІЈЅԌԚԜ", "aeopcyxijshdqwlABEKMHOPCTYXIJSGQW"],
+  ["Greek", "ονιυΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "oviuABEZHIKMNOPTYX"],
+  ["Armenian", "օսոհցԼՕՍՏ", "ounhgLOUS"],
+  ["Cherokee", "ᎪᏴᏟᎠᎬᎻᎫᏦᏞᎷᏢᎡᏚᎢᏙᎳᏃ", "ABCDEHJKLMPRSTVWZ"],
+  ["Latin variant", "ıɑɡ", "iag"],
+]){ const t = [...to]; [...from].forEach((c, i) => LOOKALIKE[c] = {as:t[i], name}); }
+const CYRILLIC_FOR = {}; // the reverse trick: Latin letters inside a Cyrillic word
+[..."аеорсухіАВЕКМНОРСТУХ"].forEach(c => CYRILLIC_FOR[LOOKALIKE[c].as] = c);
+const isStyled = ch => { const cp = ch.codePointAt(0); return cp >= 0x1D400 && cp <= 0x1D7FF; };
+const isFullwidth = ch => { const cp = ch.codePointAt(0); return cp >= 0xFF21 && cp <= 0xFF5A; };
+
+// Finds words that imitate others. Returns [{word, plain, why, at}], at = position in UTF-16 units.
+function findLookalikes(text){
+  const found = [], cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
+  const bare = text.replace(/[^\p{L}]/gu, "");
+  // In a text that has real words in that alphabet, a word such as "оса" is just a word.
+  const foreign = {};
+  for(const c of bare){ const m = c.match(/[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Cherokee}]/u); if(m && !LOOKALIKE[c]) foreign[/\p{Script=Cyrillic}/u.test(c) ? "Cyrillic" : /\p{Script=Greek}/u.test(c) ? "Greek" : /\p{Script=Armenian}/u.test(c) ? "Armenian" : "Cherokee"] = true; }
+  const mostlyLatin = (bare.match(/\p{Script=Latin}/gu) || []).length > bare.length / 2;
+  for(const m of text.matchAll(/[\p{L}\p{M}\p{N}]+/gu)){
+    const word = m[0], chars = [...word], letters = chars.filter(c => /\p{L}/u.test(c));
+    const add = (plain, why) => found.push({word, plain, why, at:m.index});
+    const styled = chars.filter(isStyled);
+    if(styled.length > 1 || (styled.length && chars.length > styled.length + 1)){ add(word.normalize("NFKC"), "uses decorative maths letters"); continue; }
+    if(!cjk && chars.filter(isFullwidth).length > 1){ add(word.normalize("NFKC"), "uses full-width letters"); continue; }
+    if(letters.length < 2) continue;
+    const latin = letters.filter(c => /\p{Script=Latin}/u.test(c) && !LOOKALIKE[c]), other = letters.filter(c => !latin.includes(c));
+    if(!other.length) continue;
+    const describe = list => [...new Set(list)].map(c => `"${c}" is ${LOOKALIKE[c] ? LOOKALIKE[c].name : "Latin"} ${cpLabel(c.codePointAt(0))}`).join(", ");
+    if(other.every(c => LOOKALIKE[c])){
+      const domain = /^\.[a-z]{2,}/i.test(text.slice(m.index + word.length)) || /(?:\/\/|@|\.)$/.test(text.slice(0, m.index));
+      const native = other.every(c => foreign[LOOKALIKE[c].name]);
+      const variantOnly = other.every(c => LOOKALIKE[c].name === "Latin variant"); // ı, ɑ and ɡ are real letters in Turkish and phonetics
+      const suspicious = variantOnly ? domain : latin.length ? letters.length > 2 : domain || (mostlyLatin && !native && letters.length > 2);
+      if(suspicious) add(chars.map(c => LOOKALIKE[c] ? LOOKALIKE[c].as : c).join(""), describe(other));
+    }else if(latin.length && other.every(c => /\p{Script=Cyrillic}/u.test(c)) && other.length > latin.length && latin.every(c => CYRILLIC_FOR[c])){
+      add(chars.map(c => CYRILLIC_FOR[c] || c).join(""), describe(latin));
+    }
+  }
+  return found;
+}
+function fixLookalikes(text){
+  let out = "", at = 0;
+  for(const f of findLookalikes(text)){ out += text.slice(at, f.at) + f.plain; at = f.at + f.word.length; }
+  return out + text.slice(at);
+}
+// Messages can also be coded in the spaces themselves.
+function findOddSpaces(text){
+  const notes = [], ends = text.match(/[ \t]+(?=\r?\n|$)/g) || [], tail = ends.join("");
+  if(tail.length >= 16 && tail.includes("\t") && tail.includes(" ")) notes.push(`Lines end in ${tail.length} mixed spaces and tabs. Some tools hide messages this way.`);
+  const wide = text.match(/[\u2000-\u200A\u202F\u205F]/g) || [];
+  if(wide.length >= 8 && new Set(wide).size > 1) notes.push(`${wide.length} unusual-width spaces of ${new Set(wide).size} kinds. Some tools hide messages this way.`);
+  const puny = text.match(/\bxn--[a-z0-9-]+(?:\.[a-z0-9-]+)*/gi);
+  if(puny) notes.push(`The web address ${puny[0]} contains letters from outside the English alphabet. Check that it is the site you expect.`);
+  return notes;
+}
+
+/* ---------- Image check ---------- */
+const latin1 = (b, from, to) => String.fromCharCode(...b.subarray(from, Math.min(to, from + 4000)));
+const readU32LE = (b, at) => (b[at] | (b[at+1]<<8) | (b[at+2]<<16) | (b[at+3]<<24)) >>> 0;
+// Walks the file to where the picture really ends. Returns {type, end, notes}; end is null if the file is cut short.
+function readStructure(b){
+  const notes = [], tag = (at, n=4) => latin1(b, at, at+n);
+  if(readU32(b, 0) === 0x89504E47){
+    let at = 8, end = null;
+    while(at + 12 <= b.length){
+      const len = readU32(b, at), type = tag(at+4), body = at + 8;
+      if(body + len + 4 > b.length) break;
+      if(type === "tEXt" || type === "zTXt" || type === "iTXt"){
+        const raw = latin1(b, body, body+len), key = raw.split("\0")[0], val = type === "tEXt" ? raw.slice(key.length+1) : "(compressed or international text)";
+        if(!/^XML:com\.adobe/.test(key)) notes.push(`Text stored in the file: ${key}: ${val.slice(0, 200)}${val.length > 200 ? "…" : ""}`);
+      }else if(!/^(IHDR|PLTE|IDAT|IEND|tRNS|cHRM|gAMA|iCCP|sBIT|sRGB|cICP|mDCV|cLLI|bKGD|hIST|pHYs|sPLT|eXIf|tIME|acTL|fcTL|fdAT|iDOT|CgBI|oFFs|pCAL|sCAL|gIFg|gIFx|sTER|caBX|npTc|npLb|npOl|vpAg|orNT|mkBF|mkBS|mkBT|mkTS|prVW)$/.test(type))
+        notes.push(`Unknown section "${type.replace(/[^\w]/g, "?")}" (${fmt(len)}). Programs can keep their own data in such sections.`);
+      at = body + len + 4;
+      if(type === "IEND"){ end = at; break; }
+    }
+    return {type:"PNG", end, notes};
+  }
+  if(b[0] === 0xFF && b[1] === 0xD8){
+    let at = 2, end = null;
+    while(at + 1 < b.length){
+      if(b[at] !== 0xFF){ at++; continue; }           // compressed picture data
+      const m = b[at+1];
+      if(m === 0xD9){ end = at + 2; break; }
+      if(m === 0xFF){ at++; continue; }
+      if(m === 0 || m === 1 || (m >= 0xD0 && m <= 0xD8)){ at += 2; continue; }
+      if(at + 4 > b.length) break;
+      const len = (b[at+2] << 8) | b[at+3];
+      if(m === 0xFE){ const c = latin1(b, at+4, at+2+len).replace(/\0+$/, ""); if(c.trim()) notes.push(`Comment stored in the file: ${c.slice(0, 200)}${c.length > 200 ? "…" : ""}`); }
+      at += 2 + Math.max(2, len);
+    }
+    return {type:"JPG", end, notes};
+  }
+  if(tag(0, 3) === "GIF"){
+    let at = 13 + (b[10] & 128 ? 3 * 2 ** ((b[10] & 7) + 1) : 0), end = null;
+    const blocks = () => { while(at < b.length && b[at]) at += b[at] + 1; at++; };
+    while(at < b.length){
+      const t = b[at++];
+      if(t === 0x3B){ end = at; break; }
+      if(t === 0x21){ if(b[at++] === 0xFE && b[at]) notes.push("Comment stored in the file: " + latin1(b, at+1, at+1+Math.min(200, b[at]))); blocks(); }
+      else if(t === 0x2C){ const f = b[at+8]; at += 9 + (f & 128 ? 3 * 2 ** ((f & 7) + 1) : 0) + 1; blocks(); }
+      else break;
+    }
+    return {type:"GIF", end, notes};
+  }
+  if(tag(0) === "RIFF" && tag(8) === "WEBP"){
+    const end = 8 + readU32LE(b, 4), padded = end + (end & 1);
+    return {type:"WebP", end: end > b.length ? null : Math.min(padded, b.length), notes, lossless: tag(12) === "VP8L"};
+  }
+  if(tag(0, 2) === "BM"){ const end = readU32LE(b, 2); return {type:"BMP", end: end >= 54 && end <= b.length ? end : b.length, notes}; }
+  return {type:"", end:b.length, notes};
+}
+function describeExtra(x){
+  const s = latin1(x, 0, 64);
+  if(s.startsWith("PK\x03\x04")) return {what:"a ZIP archive", ext:"zip"};
+  if(s.startsWith("Rar!")) return {what:"a RAR archive", ext:"rar"};
+  if(s.startsWith("7z\xBC\xAF")) return {what:"a 7-Zip archive", ext:"7z"};
+  if(s.startsWith("%PDF")) return {what:"a PDF", ext:"pdf"};
+  if(s.startsWith("MZ") || s.startsWith("\x7FELF")) return {what:"a program", ext:"bin"};
+  if(s.startsWith("\xFF\xD8\xFF")) return {what:"another JPG", ext:"jpg", common:true};
+  if(s.startsWith("\x89PNG")) return {what:"another PNG", ext:"png"};
+  if(s.slice(4, 8) === "ftyp") return {what:"a video", ext:"mp4", common:true};
+  const t = bytesToText(x.slice(0, 2000)) ?? bytesToText(x.slice(0, 1997));
+  if(t && !/[\0-\x08\x0E-\x1F]/.test(t)) return {what:"text", ext:"txt", text:t.trim()};
+  return {what:"unknown data", ext:"bin"};
+}
+/* Sample pairs analysis (Dumitrescu, Wu, Wang 2003): estimates the share of pixels, 0 to 1, whose lowest
+   bit was overwritten. The cut-offs come from trying it on clean photos and graphics, which stayed below
+   0.37 for a whole image and 0.62 for its top rows. */
+const WHOLE_LIMIT = .5, TOP_LIMIT = .75, MIN_PAIRS = 7000;
+async function overwritten(im, y0, y1){
+  const d = im.data.data, w = im.w; let x = 0, y = 0, k = 0, n = 0, seen = 0;
+  for(let r=y0;r<y1;r++){
+    for(let c=0;c<w-1;c++){
+      const i = (r*w + c)*4;
+      if(d[i+3] !== 255 || d[i+7] !== 255) continue;
+      for(let ch=0;ch<3;ch++){
+        const u = d[i+ch], v = d[i+4+ch]; n++;
+        if(u !== v) ((v & 1) === 0) === (u < v) ? x++ : y++;
+        if((u >> 1) === (v >> 1)) k++;
+      }
+    }
+    if((seen += w) > 2e6){ seen = 0; await sleep(0); }
+  }
+  if(!k || n < MIN_PAIRS*3) return null;
+  const a = 2*k, b = 2*(2*x - n), s = Math.sqrt(Math.max(0, b*b - 4*a*(y - x)));
+  return Math.min(1, Math.max(0, 2*Math.min((-b+s)/(2*a), (-b-s)/(2*a))));
+}
+// Returns {level: "found" | "signs" | "clear", lines, extra}
+async function checkImage(file){
+  const im = await readImage(file), b = new Uint8Array(await file.arrayBuffer()), st = readStructure(b);
+  const found = [], signs = [], info = [...st.notes]; let extra = null;
+  const all = im.slots >> 3, head = all >= 13 ? await readBits(im, 13, x => x) : new Uint8Array(13);
+  const len = readU32(head, 5);
+  if((isMagic(head, 0x32) && len <= all - 13) || (isMagic(head, 0x31) && len <= all - 9)) found.push(`A message made with this page (${fmt(len)})${isMagic(head, 0x31) && head[4] & 1 ? ", protected by a password" : ""}. Open it in the Reveal tab.`);
+  if(st.end == null) info.push("The file looks cut short or damaged.");
+  else{
+    const rest = b.subarray(st.end);
+    if(rest.some(v => v !== 0 && v !== 10 && v !== 13)){
+      const e = describeExtra(rest); extra = {bytes:rest, ext:e.ext};
+      (e.common ? info : found).push(`${fmt(rest.length)} of extra data after the end of the picture. It looks like ${e.what}.` + (e.common ? " Many phones add this to photos themselves." : "") + (e.text ? `\n  ${e.text.slice(0, 300)}` : ""));
+    }
+  }
+  const lossless = st.type === "PNG" || st.type === "BMP" || st.lossless;
+  if(!lossless) info.push(`${st.type || "This format"} usually can't keep data hidden in pixel colours, so only the file itself was checked. Tools that hide data in JPG compression are not detected.`);
+  else if(!found.some(f => f.startsWith("A message"))){
+    const rows = Math.min(im.h, Math.max(8, Math.ceil(8000 / im.w)));
+    const whole = await overwritten(im, 0, im.h), top = await overwritten(im, 0, rows);
+    if(whole == null) info.push("The image is too small to judge its pixels.");
+    else if(whole >= WHOLE_LIMIT) signs.push(`The lowest colour bits look overwritten in roughly ${Math.round(whole*100)}% of the image. That is typical of hidden data.`);
+    else if(top != null && top >= TOP_LIMIT) signs.push("The lowest colour bits look overwritten in the top rows but not in the rest. Many tools start hiding data there.");
+  }
+  return {level: found.length ? "found" : signs.length ? "signs" : "clear", found, signs, info, extra, im, type:st.type};
+}
+
 /* ---------- Shared interface pieces ---------- */
 let toastT;
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
@@ -894,14 +1100,16 @@ function showView(name){
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showView(b.dataset.view));
 document.addEventListener("keydown", e => {
   if(!(e.ctrlKey || e.metaKey) || e.key !== "Enter") return;
-  const b = {text:"btnCopyEnc", image:"btnImgHide", reveal:"btnReveal", scan:"btnScan"}[view];
+  const b = {text:"btnCopyEnc", image:"btnImgHide", reveal:"btnReveal", scan:scanMode === "text" ? "btnScan" : null}[view];
   if(b) $(b).click();
 });
 document.addEventListener("paste", e => {
   const f = [...(e.clipboardData ? e.clipboardData.files : [])].find(x => x.type.startsWith("image/"));
-  if(!f || (view !== "image" && view !== "reveal")) return;
+  if(!f || !["image","reveal","scan"].includes(view)) return;
   e.preventDefault();
-  if(view === "image") loadCover(f); else { setRevMode("image"); loadRevImage(f); }
+  if(view === "image") loadCover(f);
+  else if(view === "scan"){ setScanMode("image"); scanImage(f); }
+  else { setRevMode("image"); loadRevImage(f); }
 });
 
 function applyTheme(t){
@@ -1117,18 +1325,22 @@ function hexDump(text){
   const cps = [...text];
   return cps.slice(0, 5000).map(c => cpLabel(c.codePointAt(0))).join(" ") + (cps.length > 5000 ? `\n… showing first 5000 of ${cps.length}` : "");
 }
-function renderChars(text){
-  const list = classify(text);
+function renderChars(text, target="decChars", fakes=[]){
+  const list = classify(text), fake = new Map();
+  for(const f of fakes){ let at = f.at; const plain = [...f.plain]; [...f.word].forEach((c, i) => { if(c !== plain[i]) fake.set(at, plain[i]); at += c.length; }); }
+  let pos = 0;
   const spans = list.slice(0, 600).map(({ch, cp, kind, hidden}) => {
+    const like = fake.get(pos); pos += ch.length;
     const s = document.createElement("span"); s.className = "c"; s.title = cpLabel(cp) + (kind ? " · " + kind + (hidden ? "" : " (belongs here)") : "");
     if(hidden){ s.classList.add("inv"); s.textContent = {"Variation selectors":"VS","Zero-width":"ZW","Unicode tags":"TAG","Direction controls":"DIR"}[kind] || "INV"; }
+    else if(like){ s.classList.add("fake"); s.textContent = ch; s.title += ` · looks like "${like}"`; }
     else if(kind){ s.classList.add("sp"); s.textContent = "‧"; }
     else if(/\s/.test(ch)){ s.classList.add("sp"); s.textContent = "·"; }
     else{ if(/\p{Emoji_Presentation}/u.test(ch)) s.classList.add("carrier"); s.textContent = ch; }
     return s;
   });
   if(list.length > 600){ const m = document.createElement("span"); m.className = "c more"; m.textContent = ` … ${list.length - 600} more`; spans.push(m); }
-  $("decChars").replaceChildren(...spans);
+  $(target).replaceChildren(...spans);
 }
 async function openAll(items, pass){
   const lines = [], good = [];
@@ -1196,13 +1408,17 @@ $("btnScan").onclick = async () => {
   const seq = ++scanSeq, text = $("scanIn").value, list = classify(text), counts = {};
   let hidden = 0, belongs = 0, visible = 0;
   for(const x of list){ if(x.hidden){ hidden++; counts[x.kind] = (counts[x.kind] || 0) + 1; } else if(x.kind) belongs++; else if(!/\s/.test(x.ch)) visible++; }
-  const report = [];
+  const report = [], fakes = findLookalikes(text), odd = findOddSpaces(text);
   if(!text) report.push("Nothing to scan.");
-  else if(!hidden) report.push("No suspicious hidden characters found.");
+  else if(!hidden && (fakes.length || odd.length)) report.push("No hidden characters, but something else needs a look.");
+  else if(!hidden) report.push("No hidden characters or fake letters found.");
   else{
     report.push(`Found ${hidden} hidden character${hidden === 1 ? "" : "s"}: ` + Object.entries(counts).map(([k,v]) => `${k.toLowerCase()} ${v}`).join(", ") + ".");
     if(list.some(x => x.hidden && (x.cp === 0x202E || x.cp === 0x202D))) report.push("Warning: a direction override is present. The text or a file name may read differently from what it really says.");
   }
+  for(const f of fakes.slice(0, 20)) report.push(`Fake letters: "${f.word}" is not "${f.plain}" (${f.why}).`);
+  if(fakes.length > 20) report.push(`…and ${fakes.length - 20} more words with fake letters.`);
+  report.push(...odd);
   if(text){
     const {lines} = await openAll(findInText(text).filter(f => f.label !== "Base64"), "");
     if(seq !== scanSeq) return;
@@ -1210,9 +1426,13 @@ $("btnScan").onclick = async () => {
     if(hidden && !lines.length) report.push("They do not form a message this page can read.");
     if(belongs) report.push(`${belongs} invisible character${belongs === 1 ? " is" : "s are"} a normal part of the emoji or language and will be kept.`);
   }
-  $("scanStats").innerHTML = [["Hidden", hidden],["Kinds", Object.keys(counts).length],["Normal invisible", belongs],["Visible chars", visible]].map(([k,v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+  $("scanStats").innerHTML = [["Hidden", hidden],["Fake-letter words", fakes.length],["Normal invisible", belongs],["Visible chars", visible]].map(([k,v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
   lastReport = report.join("\n"); $("scanReport").textContent = lastReport;
+  $("btnFixLook").hidden = !fakes.length;
+  $("scanMap").hidden = !(hidden || fakes.length);
+  renderChars(text, "scanChars", fakes);
 };
+$("btnFixLook").onclick = () => { $("scanIn").value = fixLookalikes($("scanIn").value); $("btnScan").click(); toast("Replaced with the ordinary letters"); };
 $("btnStrip").onclick = () => {
   const before = $("scanIn").value, after = stripHidden(before), n = [...before].length - [...after].length;
   if(!n) return toast("Nothing to strip");
@@ -1220,7 +1440,31 @@ $("btnStrip").onclick = () => {
 };
 $("btnCopyScanText").onclick = () => copyText($("scanIn").value, "Text copied");
 $("btnCopyScan").onclick = () => copyText(lastReport, "Report copied");
-$("btnClearScan").onclick = () => { scanSeq++; $("scanIn").value = ""; $("scanStats").replaceChildren(); $("scanReport").textContent = "No scan yet."; lastReport = ""; };
+$("btnClearScan").onclick = () => { scanSeq++; $("scanIn").value = ""; $("scanStats").replaceChildren(); $("scanMap").hidden = $("btnFixLook").hidden = true; $("scanReport").textContent = "No scan yet."; lastReport = ""; };
+
+let scanMode = "text", scanImgSeq = 0, scanExtra = null, imgReport = "";
+function setScanMode(m){
+  scanMode = m; const t = m === "text";
+  $("scanTextPanel").hidden = !t; $("scanImagePanel").hidden = t;
+  $("scanModeText").className = "btn" + (t ? "" : " ghost"); $("scanModeImage").className = "btn" + (t ? " ghost" : "");
+  $("scanModeText").setAttribute("aria-pressed", String(t)); $("scanModeImage").setAttribute("aria-pressed", String(!t));
+}
+$("scanModeText").onclick = () => setScanMode("text");
+$("scanModeImage").onclick = () => setScanMode("image");
+async function scanImage(file){
+  const seq = ++scanImgSeq, show = t => $("scanImgReport").textContent = t;
+  scanExtra = null; imgReport = ""; $("btnSaveExtra").hidden = true; show("Checking…");
+  try{
+    const r = await checkImage(file); if(seq !== scanImgSeq) return;
+    const head = {found:"⚠ Hidden or attached data found.", signs:"⚠ Signs of hidden data. This is an estimate, not proof.", clear:"No signs of hidden data. That isn't proof there is none."}[r.level];
+    imgReport = [`${file.name || "Pasted image"} · ${r.type || "unknown format"} · ${r.im.w}×${r.im.h} px`, head, ...r.found.concat(r.signs).map(x => "• " + x), ...(r.info.length ? ["", "Also worth knowing:", ...r.info.map(x => "• " + x)] : [])].join("\n");
+    show(imgReport);
+    if(r.extra){ scanExtra = {...r.extra, name:r.im.name + "-extra." + r.extra.ext}; $("btnSaveExtra").hidden = false; }
+  }catch(e){ if(seq === scanImgSeq) show(explain(e, "Could not check that image.")); }
+}
+wireDrop("scanDrop", "scanFile", scanImage);
+$("btnCopyImgReport").onclick = () => copyText(imgReport, "Report copied");
+$("btnSaveExtra").onclick = () => { download(new Blob([scanExtra.bytes], {type:"application/octet-stream"}), scanExtra.name); toast("Saved. Only open it if you trust where the image came from."); };
 
 /* ---------- Tools ---------- */
 let convResult = "", hashResult = "", hashSeq = 0;

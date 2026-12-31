@@ -9,7 +9,8 @@ Hide messages in ordinary text and images, and check text for hidden characters.
 - **Hide in text:** tuck a message behind an emoji or between words using invisible characters.
 - **Hide in image:** hide a message or a small file in a picture, saved as a PNG.
 - **Reveal:** read hidden messages from text or images.
-- **Scan:** find and strip zero-width characters, Unicode tags, direction overrides and other hidden characters. Characters that emoji and languages such as Persian and Hindi need are left alone.
+- **Scan text:** find and strip zero-width characters, Unicode tags, direction overrides and other hidden characters, and spot fake letters such as a Cyrillic "а" in "pаypal". Characters that emoji and languages such as Persian and Hindi need are left alone.
+- **Scan images:** find data attached after the end of a picture, stored text, and pixels that look heavily overwritten. This is an estimate: small or carefully scattered messages usually leave no trace.
 - **Tools:** Base64, binary, hex, reversed text and SHA-256 hashes.
 
 ## Good to know
